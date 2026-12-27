@@ -1,17 +1,27 @@
-# Two-minute video script
+# Video script
 
-About 290 words of speech. Record at 1280 × 720. Every number on screen comes from the app.
+The film is 2:07 long: https://youtu.be/xwbtiwoYaqM. Every screen is a recording of the game.
 
 | Time | On screen | Voice |
 |---|---|---|
-| 0:00 | Start page. 1/2 + 1/3 = 2/5 is already filled in | A student writes one half plus one third equals two fifths. We mark it wrong. But this is not a guess. |
-| 0:10 | Point to "Adds the tops and adds the bottoms" and the working | They added the tops and added the bottoms. It is a rule, and they are following it perfectly. Ten more questions will not show them that. |
-| 0:22 | Tap 2/3, then 2/6 | Same question, different wrong answers, different faulty rules. Each one needs a different lesson. A cross on the page hides all of that. |
-| 0:34 | Play a part, Column subtraction, "In each column, take the small digit away from the big digit" | Misrule finds the rule. I will play a student who always takes the small digit from the big one. |
-| 0:44 | Press Play to the end. Bars move | After each answer it updates what it believes, then asks the question that will tell it most. Before it names a rule, it tries to prove itself wrong. |
-| 0:58 | "Found in 4 questions", then See what the student sees next | Four questions. Here is what the student sees: their rule in plain words, and the answers that gave it away. |
-| 1:08 | Test this rule. 100 − 99 = 199 and the bars | Now they try their own rule on one more. One hundred take away ninety-nine is one hundred and ninety-nine. They took something away and ended up with more. That is hard to argue with. |
-| 1:22 | Show me what works | Then the two methods side by side, and new questions to check. |
-| 1:28 | Class page, made-up class, groups | For teachers: print one worksheet, paste in the answers, and see who needs which lesson. These names are made up. |
-| 1:40 | Evidence page, "Where it goes wrong" | On simulated students, it named the right rule about 93 percent of the time when one answer in ten was a slip. It struggles when a student's rule is not one it knows, and we show that too. |
-| 1:52 | "What this does not show", then the Start page | Next comes a trial with real students. Misrule: find out why, not just what. |
+| 0:01 | Title screen: the lens finds creatures in the dark | Something in your homework is lying to you. |
+| 0:07 | Title screen: the lens finds creatures in the dark | This is Misrule. |
+| 0:10 | Level 1-1: catching Flipper | Sam says fifty take away twenty-one is thirty-one. It's wrong, but it isn't careless. |
+| 0:17 | Level 1-1: catching Flipper | A creature whispered a bad rule, and it sounded sensible. |
+| 0:21 | Level 1-1: catching Flipper | Two suspects fit the clue. So ask Sam another sum. |
+| 0:26 | Level 1-1: catching Flipper | Now only one trick explains everything. It was Flipper! |
+| 0:30 | Level 1-1: catching Flipper | Prove you can think like Flipper. What will Sam write next? |
+| 0:36 | Level 1-1: catching Flipper | Now set a trap. One hundred take away three. Flipper's rule says one hundred and three. |
+| 0:43 | Level 1-1: catching Flipper | Take something away, and you end up with more? Caught! |
+| 0:48 | Level 1-1: catching Flipper | Show Sam a way that works, and the case is closed. |
+| 0:54 | Quests, boosters and the map of five worlds | Daily quests, boosters and combos keep the hunt going. |
+| 1:00 | Quests, boosters and the map of five worlds | There are twenty-six creatures to catch, in five worlds, from subtraction to equations. |
+| 1:07 | Boss fight: Count Borrowless | Every world has a boss. A right answer hurts it. |
+| 1:13 | Boss fight: Count Borrowless | A wrong one costs a heart, and shows you what you missed. |
+| 1:17 | Boss fight: Count Borrowless | Get three in a row, and you hit twice as hard. |
+| 1:24 | Boss fight: King Misrule | And behind them all is one king. |
+| 1:27 | Boss fight: King Misrule | You don't need a perfect score to beat him. You need to understand. |
+| 1:37 | Teacher pages: class groups, then the student check | Teachers get a detective for the whole class. Paste in the answers, and Misrule sorts students by the rule behind their mistakes. |
+| 1:45 | Teacher pages: class groups, then the student check | Then it says what to teach each group. |
+| 1:48 | Teacher pages: class groups, then the student check | Checking one student? After three questions, its best guess was right ninety-six times in a hundred, in simulated tests. |
+| 1:58 | End card with the address | A cross says an answer is wrong. Misrule says why. |

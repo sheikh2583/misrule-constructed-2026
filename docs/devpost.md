@@ -7,7 +7,7 @@
 
 **Try it:** https://sheikh2583.github.io/misrule-constructed-2026/
 **Code:** https://github.com/sheikh2583/misrule-constructed-2026
-**Video (under two minutes):** https://youtu.be/sNkBbsv5lZ0
+**Video (2:07):** https://youtu.be/xwbtiwoYaqM
 
 **Misrule is a detective game about why answers are wrong.** 26 creatures whisper bad maths rules to students. You read the clues, choose what to ask next, and catch the creature by making its own rule fall apart. Catch enough of them and you face the boss of each world, and at last King Misrule, who taught them all. You win by understanding a mistake, not by getting a perfect score.
 
