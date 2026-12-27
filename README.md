@@ -26,7 +26,7 @@ It has **not been tested with real students yet**. The results below come from s
 
 ## What you can do with it
 
-- **Game.** 26 levels in five worlds, five bosses and King Misrule, with a guide for the first case, boosters, combos, stars, ranks, daily quests and nine original songs. Progress stays in your browser.
+- **Game.** 26 levels in five worlds, five bosses and King Misrule, with a first level that teaches itself by tapping, boosters, combos, stars, ranks, daily quests and nine original songs. Progress stays in your browser.
 - **Look up.** Type a wrong answer and see which faulty rules produce it.
 - **Check.** Answer a few questions. If your answers fit a rule, see the evidence beside each answer, use that rule on a question where it cannot be true, then see a method that works and try three new questions.
 - **Play a part.** Pretend to hold a faulty rule and watch the app's belief change with every answer.

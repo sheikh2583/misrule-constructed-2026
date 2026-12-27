@@ -102,6 +102,12 @@ test('the first case is a small one that any question settles', () => {
   expect(stillFit(c, [clue])).toHaveLength(2);
   expect(offer).toHaveLength(3);
   for (const p of offer) expect(stillFit(c, [clue, ask(c, p)])).toEqual([c.culprit]);
+  // What they predict and put right next is small as well, and never the same sum twice.
+  for (const p of offer) {
+    const clues = [clue, ask(c, p)], sums = [prediction(c, clues, true).problem, repair(c, clues, true)].map(x => getTopic('subtraction').text(x));
+    expect(sums[0].length).toBeLessThanOrEqual(7);
+    expect(new Set([...sums, ...clues.map(k => getTopic('subtraction').text(k.problem))]).size).toBe(4);
+  }
 });
 
 const win = (p: Progress, c: Case) => reward(p, c, { questions: 9, slips: 1, repaired: false }).after;

@@ -38,7 +38,7 @@ export function Game() {
   const onward = { text: nextText, go: () => (next.level === 'boss' && !bossOpen(progress, next.world) ? enter(null) : go(next.world, next.level)) };
 
   return (
-    <div className={open ? 'game playing' : 'game'}>
+    <div className={open ? `game playing${'first' in open && open.first ? ' newcomer' : ''}` : 'game'}>
       <div className="badge-row">
         <div className="rank">
           <strong>{rank.name}</strong>
@@ -76,22 +76,6 @@ function Map({ progress, onPlay, next, nextAt, onDaily, onSave }: MapProps) {
         <div className="hero-art" aria-hidden="true"><Dot mood="talk" /><Creature kind={who} shadow={nextAt.level !== 'boss'} /></div>
       </section>
 
-      <div className="side-by-side">
-        <section className="panel quests">
-          <h2>Today's quests</h2>
-          <ul>{questsOf(day).map(q => {
-            const state = questState(progress, day, q), n = Math.min(q.need, did(progress, day, q.on));
-            return <li key={q.id} className={state}><BoostIcon id={q.gift} /><div><b>{q.text}</b><span className="meter"><i style={{ width: `${(100 * n) / q.need}%` }} /></span></div>
-              {state === 'done' ? <button className="claim-it" onClick={() => { sound.boost(); onSave(claimQuest(progress, day, q)); }}>Claim</button> : <span className="count">{state === 'paid' ? 'Done' : `${n} of ${q.need}`}</span>}</li>;
-          })}</ul>
-          <p className="small">Each one pays {QUEST_POINTS} points and the booster shown. New quests every day.</p>
-        </section>
-        <section className="panel kit">
-          <h2>Your boosters</h2>
-          <ul>{BOOST_IDS.map(b => <li key={b}><BoostIcon id={b} /><div><b>{BOOSTS[b].name}</b><span>{BOOSTS[b].does}</span></div><strong>{progress.boosts[b]}</strong></li>)}</ul>
-        </section>
-      </div>
-
       <h2 className="files-title">The world of bad rules</h2>
       <div className="worlds">
         {CHAPTERS.map((t, w) => {
@@ -117,9 +101,25 @@ function Map({ progress, onPlay, next, nextAt, onDaily, onSave }: MapProps) {
           <div className="castle-art"><Creature kind={BOSSES.final.kind} mood={'final' in progress.bosses ? 'beaten' : 'sly'} /></div>
           <div>
             <h3>King Misrule</h3>
-            <p>{'final' in progress.bosses ? 'He taught every creature its trick, and you beat him. He would like another go.' : 'He taught every creature its trick. His fight mixes all five worlds.'}</p>
+            <p>{'final' in progress.bosses ? 'You beat him. He would like another go.' : 'He taught every creature its trick.'}</p>
             {bossOpen(progress, 'final') ? <button className="big-button" onClick={() => onPlay('final', 'boss')}>Face the King</button> : <p className="locked"><Lock />Beat {FINAL_AFTER - bosses} more {FINAL_AFTER - bosses === 1 ? 'boss' : 'bosses'} to open the gate</p>}
           </div>
+        </section>
+      </div>
+
+      <div className="side-by-side">
+        <section className="panel quests">
+          <h2>Today's quests</h2>
+          <ul>{questsOf(day).map(q => {
+            const state = questState(progress, day, q), n = Math.min(q.need, did(progress, day, q.on));
+            return <li key={q.id} className={state}><BoostIcon id={q.gift} /><div><b>{q.text}</b><span className="meter"><i style={{ width: `${(100 * n) / q.need}%` }} /></span></div>
+              {state === 'done' ? <button className="claim-it" onClick={() => { sound.boost(); onSave(claimQuest(progress, day, q)); }}>Claim</button> : <span className="count">{state === 'paid' ? 'Done' : `${n} of ${q.need}`}</span>}</li>;
+          })}</ul>
+          <p className="small">Each pays {QUEST_POINTS} points and a booster.</p>
+        </section>
+        <section className="panel kit">
+          <h2>Your boosters</h2>
+          <ul>{BOOST_IDS.map(b => <li key={b}><BoostIcon id={b} /><div><b>{BOOSTS[b].name}</b><span>{BOOSTS[b].does}</span></div><strong>{progress.boosts[b]}</strong></li>)}</ul>
         </section>
       </div>
 
@@ -130,7 +130,7 @@ function Map({ progress, onPlay, next, nextAt, onDaily, onSave }: MapProps) {
           return <li key={g.id} className={paid ? 'paid' : goalDone(progress, g) ? 'done' : ''}><div><b>{g.text}</b><span className="meter"><i style={{ width: `${(100 * have) / g.need}%` }} /></span></div>
             {goalDone(progress, g) ? <button className="claim-it" onClick={() => { sound.rank(); onSave(claimGoal(progress, g)); }}>Claim</button> : <span className="count">{paid ? 'Done' : `${have} of ${g.need}`}</span>}</li>;
         })}</ul>
-        <p className="small">Each one pays {GOAL_POINTS} points and one of every booster.</p>
+        <p className="small">Each pays {GOAL_POINTS} points and every booster.</p>
       </section>
       <p className="grown-ups">Teaching a class? <a href="#/class">Check a whole class</a>, <a href="#/finder">look up a wrong answer</a> or <a href="#/evidence">see the research behind every creature</a>.</p>
       {card && <Card kind={card} onClose={() => setCard(null)} onPlay={() => onPlay(card.topic, creaturesIn(card.topic).indexOf(card))} />}

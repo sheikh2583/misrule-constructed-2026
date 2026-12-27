@@ -165,12 +165,13 @@ export function whodunit(topic: TopicId, culprit: RuleId, size: number, seed: nu
 }
 
 /** Predict what the student writes next. Only someone who has the rule can tell the wrong answers apart. */
-export function prediction(c: Pick<Case, 'topic' | 'culprit' | 'suspects' | 'seed'>, clues: Clue[]): { problem: Problem; options: Answer[]; answer: Answer } {
+export function prediction(c: Pick<Case, 'topic' | 'culprit' | 'suspects' | 'seed'>, clues: Clue[], gentle = false): { problem: Problem; options: Answer[]; answer: Answer } {
   const t = getTopic(c.topic), random = seeded(c.seed + 7);
   const asked = new Set(clues.map(k => t.text(k.problem)));
   const wrong = shuffle(poolOf(t).filter(p => key(t, c.culprit, p) !== key(t, CORRECT, p)), random);
   const fresh = wrong.filter(p => !asked.has(t.text(p)));
-  const problem = (fresh.length ? fresh : wrong).sort((a, b) => awkward(t, [c.culprit], a) - awkward(t, [c.culprit], b) || spread(t, c.suspects, b) - spread(t, c.suspects, a))[0];
+  const long = (p: Problem) => (gentle ? t.text(p).length : 0);
+  const problem = (fresh.length ? fresh : wrong).sort((a, b) => long(a) - long(b) || awkward(t, [c.culprit], a) - awkward(t, [c.culprit], b) || spread(t, c.suspects, b) - spread(t, c.suspects, a))[0];
   const answer = wrote(t, c.culprit, problem);
   if (answer.kind === 'pick') return { problem, answer, options: (['left', 'right', 'same'] as const).map(pick => ({ kind: 'pick', pick })) };
   const options = [answer, wrote(t, CORRECT, problem)];
@@ -246,8 +247,8 @@ export function payoff(c: Pick<Case, 'topic' | 'culprit'>, problem: Problem) {
   return { problem, theirs, right, claim: its(x.claim), because: its(x.because) };
 }
 /** A sum for the player to put right once the creature is gone. Never one they have just seen worked out. */
-export function repair(c: Case, clues: Clue[]): Problem {
-  const t = getTopic(c.topic), used = [...clues.map(k => k.problem), prediction(c, clues).problem, trap(c).problem], seen = new Set(used.map(t.text));
+export function repair(c: Case, clues: Clue[], gentle = false): Problem {
+  const t = getTopic(c.topic), used = [...clues.map(k => k.problem), prediction(c, clues, gentle).problem, trap(c).problem], seen = new Set(used.map(t.text));
   const from = recheckQuestions(t, c.culprit, used, 5).filter((p: Problem) => !seen.has(t.text(p)));
   return tidy(t, [CORRECT], shuffle(from, seeded(c.seed + 29)))[0];
 }

@@ -83,7 +83,7 @@ export function BossFight({ world, seed, progress, run, onRun, onSave, onLeave, 
     <div className="arena over" ref={top} tabIndex={-1} style={color}>
       <div className="boss-art"><Creature kind={b.kind} /></div>
       <h1>{b.name} got away</h1>
-      <p className="why">You took {b.health - health} of its {b.health} health. Every miss showed you a trick, so you know more than you did. It won't expect you back.</p>
+      <p className="why">You took {b.health - health} of its {b.health} health. It won't expect you back!</p>
       <div className="row"><button className="big-button" onClick={onAgain}>Fight again</button><button className="big-button second" onClick={onLeave}>Map</button></div>
     </div>
   );
@@ -92,7 +92,7 @@ export function BossFight({ world, seed, progress, run, onRun, onSave, onLeave, 
       <div className="boss-art"><Creature kind={b.kind} /></div>
       <p className="speech">“{b.taunt}”</p>
       <h1>{b.name}</h1>
-      <p className="why">Right answers hurt it. Three in a row and you hit twice as hard. A wrong one costs a heart. Take all the time you need.</p>
+      <p className="why">Right answers hurt it. Three in a row hit twice as hard. Wrong ones cost a heart.</p>
       <div className="row"><button className="big-button" onClick={() => { sound.crit(); setStage('fight'); show(); }}>Fight</button><button className="big-button second" onClick={onLeave}>Not yet</button></div>
     </div>
   );

@@ -42,7 +42,10 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
   const [slips, setSlips] = useState(0);
   const [tried, setTried] = useState<string[]>([]);
   const [won, setWon] = useState<Reward | null>(null);
+  // The first level is taught by doing: judge the sum, hear each trick, ask one question, find the match.
   const [intro, setIntro] = useState(first ? 0 : 9);
+  const [fooled, setFooled] = useState(false);
+  const [heard, setHeard] = useState<RuleId[]>([]);
   const now = c.rows?.[row], student = now?.student ?? c.student, target = now?.rule ?? c.culprit;
   const [shown, setShown] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -51,17 +54,18 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
   const offer = useMemo(() => questions(c, clues, first), [c, clues, first]);
   // What each trick looks like, on a sum that is not one of the clues.
   const samples = useMemo(() => Object.fromEntries(c.suspects.map(s => [s, sample(c, s, [])])), [c]);
-  const guess = useMemo(() => prediction(c, clues), [c, clues]);
+  const guess = useMemo(() => prediction(c, clues, first), [c, clues, first]);
   const pit = useMemo(() => trap(c), [c]);
-  const mend = useMemo(() => repair(c, clues), [c, clues]);
+  const mend = useMemo(() => repair(c, clues, first), [c, clues, first]);
 
   const sum = (p: Problem) => t.text(p);
   const opening = (): [Mood, string] => first ? ['talk', '']
-    : c.rows ? ['think', `${c.rows.length} students, and a different Misrule got to each. One more is just hiding here. Start with ${student}.`]
-      : isRight(c.first, clues[0].answer) ? ['think', `${c.student} got this right, but a Misrule is in there. A bad rule can hide behind a right answer. Ask another sum!`]
-        : ['think', `${c.student} got this wrong. ${fit.length === 2 ? 'Two Misrules' : `${fit.length} Misrules`} here could have done it.`];
+    : c.rows ? ['think', `${c.rows.length} students, ${c.rows.length} different Misrules. Who got to ${student}?`]
+      : isRight(c.first, clues[0].answer) ? ['think', `${c.student} got this right, but a Misrule is hiding in there. Ask another sum!`]
+        : ['think', `${fit.length === 2 ? 'Two' : fit.length} of these could have tricked ${c.student}. Ask another sum!`];
   // Past the page header, so the suspects are in sight from the start.
   useEffect(() => { top.current?.scrollIntoView({ block: 'start' }); top.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (first && intro) top.current?.focus({ preventScroll: true }); }, [first, intro]);
   const [dot, setDot] = useState<[Mood, string]>(opening);
   const move = (s: Stage, mood: Mood, line: string) => { setStage(s); setTried([]); setDot([mood, line]); top.current?.scrollIntoView({ block: 'start' }); top.current?.focus({ preventScroll: true }); };
   const right = (deed?: Deed) => { onRun(run + 1); setBonus(n => n + 10 * timesFor(run + 1)); setDeeds(d => [...d, ...(deed && !tried.length ? [deed] : []), ...(run + 1 === 6 ? ['combo' as const] : [])]); };
@@ -85,18 +89,23 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
   };
 
   const INTRO = [
-    `Hi, I'm Dot! ${c.student} says ${sum(c.first)} is ${says(c.first, clues[0].answer)}. That's wrong, but it isn't a random guess.`,
-    'A Misrule whispered a bad rule, and it sounded sensible. Each suspect has its own trick, with an example under it.',
-    `Two of these tricks could give ${c.student}'s answer. So don't guess yet. Ask one more sum and see what happens.`,
+    fooled && c.first.topic === 'subtraction' && clues[0].answer.kind === 'num' ? `Check it: ${clues[0].answer.value.n} + ${c.first.bottom} is ${clues[0].answer.value.n + c.first.bottom}, not ${c.first.top}. So is it right?` : `Hi, I'm Dot! ${c.student} wrote this. Is it right?`,
+    heard.length ? 'Sneaky! Tap the others too.' : `One of these taught ${c.student} a bad trick. Tap them!`,
+    `${fit.map(s => creatureOf(c.topic, s).name).join(' and ')} would both write ${says(c.first, clues[0].answer)}! Ask ${c.student} another sum.`,
   ];
+  const hear = (s: RuleId) => {
+    if (heard.includes(s)) return;
+    sound.tap(); setHeard([...heard, s]);
+    if (heard.length + 1 === c.suspects.length) setIntro(2);
+  };
 
   const question = (p: Problem) => {
     sound.clue();
     const next = [...clues, ask(c, p)], left = stillFit(c, next).filter(s => !cleared.includes(s));
     setClues(next); setPicked(null); setIntro(9);
-    setDot(left.length === 1 ? ['happy', first ? 'Now only one trick explains every clue. Which creature is it?' : 'That narrows it down. Only one of them fits now.']
+    setDot(left.length === 1 ? ['happy', first ? `${c.student} wrote ${says(p, next[next.length - 1].answer)}. Tap the one who would write that too!` : 'Only one of them fits now. Who is it?']
       : left.length < fit.length ? ['think', `${left.length} of them still fit. Ask again?`]
-        : ['oops', 'That told us nothing new. Every suspect left would give the same answer to that one.']);
+        : ['oops', 'No help. They would all write that. Try another!']);
   };
   const accuse = (s: RuleId) => {
     const name = creatureOf(c.topic, s).name;
@@ -114,7 +123,7 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
       setFound([...found, s]); setCleared([]); setRow(row + 1); setClues([then]);
       return setDot(['happy', `Yes! ${name} got to ${student}. Now, who whispered to ${then.student}?`]);
     }
-    move('predict', lucky ? 'think' : 'happy', lucky ? `Lucky! Another suspect fitted too. Now prove it: what will ${c.student} write next?` : `It's ${name}! Now prove you know its trick. What will ${c.student} write next?`);
+    move('predict', lucky ? 'think' : 'happy', lucky ? `Lucky! It's ${name}, but another one fitted too.` : `Yes, it's ${name}! Now think like ${name}.`);
   };
   const hint = () => {
     const out = c.suspects.find(s => !cleared.includes(s) && !found.includes(s) && alibi(c.topic, s, clues));
@@ -125,79 +134,80 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
     setDot(['think', `Not ${name}. On ${sum(no.problem)} its trick gives ${says(no.problem, answerFrom(c.topic, out, no.problem))}.`]);
   };
   const predict = (a: Answer) => {
-    if (sameAnswer(a, guess.answer)) { sound.right(); right('predict'); return move('trap', 'happy', `Exactly what ${c.student} wrote. You can think like ${culprit.name}! ${pit.kind === 'sum' ? 'Now set a trap: which sum makes its trick look impossible?' : 'Now prove it wrong.'}`); }
+    if (sameAnswer(a, guess.answer)) { sound.right(); right('predict'); return move('trap', 'happy', `Exactly what ${c.student} wrote! Now set a trap for ${culprit.name}.`); }
     setTried([...tried, answerKey(a)]);
-    slip(sameAnswer(a, answerFrom(c.topic, CORRECT, guess.problem)) ? `That's the right answer, but ${c.student} is using ${culprit.name}'s trick. What would the trick give?` : `Follow the trick step by step: “${rule.says}”`);
+    slip(sameAnswer(a, answerFrom(c.topic, CORRECT, guess.problem)) ? `That's the right answer. What would ${culprit.name}'s trick give?` : 'Not that one. Follow the trick, step by step.');
   };
   const spring = (o: Trap['options'][number]) => {
-    if (o.right) { sound.caught(); right('trap'); return move('repair', 'happy', `Caught! ${culprit.name}'s own rule fell apart. Now show ${c.student} a way that works.`); }
+    if (o.right) { sound.caught(); right('trap'); return move('repair', 'happy', `Caught! Look what its trick just did.`); }
     setTried([...tried, o.text]);
     if (!o.problem) return slip(c.topic === 'equations' ? 'That is not what the equation says. The number in front of x means times.' : 'That may be true, but plenty of right answers look like that too. Which one makes this answer impossible?');
     const its = answerFrom(c.topic, c.culprit, o.problem);
-    slip(isRight(o.problem, its) ? `${culprit.name} grins: on ${o.text} its trick gives the right answer. That's how it hides. Try another.` : `Its trick gives ${says(o.problem, its)} there. Wrong, but it doesn't look impossible. Try another.`);
+    slip(isRight(o.problem, its) ? `${culprit.name} grins: its trick gets ${o.text} right. Try another.` : `Its trick gives ${says(o.problem, its)}. Wrong, but it could fool someone. Try another.`);
   };
   const finish = (repaired: boolean) => {
     const extra = repaired ? 10 * timesFor(run + 1) : 0, done: Deed[] = [...deeds, 'catch', ...(slips ? [] : ['clean' as const]), ...(repaired ? ['fix' as const] : []), ...(repaired && run + 1 === 6 ? ['combo' as const] : [])];
     if (repaired) onRun(run + 1);
     const r = reward(progress, c, { questions: c.rows ? 0 : clues.length - 1, slips, repaired, combo: bonus + extra, double: on.includes('double') }, daily ? today() : undefined);
     onSave(note(r.after, today(), done)); setWon(r);
-    move('solved', 'happy', repaired ? `${c.student} gets it now. Lovely work.` : `That's how it's done. ${c.student} gets it now.`);
+    move('solved', 'happy', repaired ? `${c.student} gets it now. Lovely work!` : `${c.student} gets it now!`);
     [0, 1, 2].slice(0, r.stars).forEach(i => setTimeout(() => sound.star(i), 350 + i * 260));
     if (rankOf(r.after.points).name !== rankOf(progress.points).name) setTimeout(sound.rank, 1400);
   };
 
   const talking = intro < INTRO.length;
+  const settled = first && !talking && fit.length === 1; // nothing left to ask, only to match
   const line = talking ? INTRO[intro] : dot[1];
   return (
-    <div className="case" ref={top} tabIndex={-1} style={{ '--c': INKS[c.topic] } as React.CSSProperties}>
+    <div className={first ? 'case first' : 'case'} ref={top} tabIndex={-1} style={{ '--c': INKS[c.topic] } as React.CSSProperties}>
       <div className="case-top">
         <button className="leave" onClick={onLeave}>Map</button>
         <h1 className="place">{place}</h1>
         <ol className="steps" aria-label="Steps">{STEPS.map((s, i) => { const at = stage === 'solved' ? 4 : STEPS.findIndex(x => x.id === stage); return <li key={s.id} className={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>{s.name}</li>; })}</ol>
       </div>
       {stage !== 'solved' && !talking && <div className="tray">
-        <Boosters has={progress.boosts} show={['lens', 'shield', 'double']} on={on} off={stage === 'repair' ? ['lens', 'shield'] : []} onUse={boost} />
+        {!first && <Boosters has={progress.boosts} show={['lens', 'shield', 'double']} on={on} off={stage === 'repair' ? ['lens', 'shield'] : []} onUse={boost} />}
         <Combo run={run} />
       </div>}
       <div className="guide">
         <Dot mood={talking ? 'talk' : dot[0]} />
         <div className="bubble" key={line}>
           <p role="status"><Maths>{line}</Maths></p>
-          {talking && intro < 2 && <button className="big-button small" onClick={() => { sound.tap(); setIntro(intro + 1); }}>{intro ? 'Got it' : 'Who did it?'}</button>}
-          {stage === 'look' && !talking && <button className="hint-button" onClick={hint}>Give me a hint</button>}
+          {stage === 'look' && !talking && <button className="hint-button" onClick={hint}>Hint</button>}
         </div>
       </div>
 
       {stage === 'look' && <>
-        <div className={`desk-grid${c.rows ? ' one' : ''}`}>
-          <section className={`clues${talking && intro === 0 ? ' glow' : ''}`} aria-label="Clues">
+        <div className={`desk-grid${c.rows || (talking && intro < 2) || settled ? ' one' : ''}`}>
+          <section className="clues" aria-label="Clues">
             {c.rows ? <><h2>Who got to each student?</h2>
               <ul className="rows">{c.rows.map((r, i) => <li key={r.student} className={i === row ? 'now' : i < row ? 'done' : ''} aria-current={i === row ? 'step' : undefined}><b>{r.student}</b><Sum p={r.problem} good={false}>{says(r.problem, r.answer)}</Sum>{i < row && <span className="by"><Creature kind={creatureOf(c.topic, r.rule)} mood="beaten" />{creatureOf(c.topic, r.rule).name}</span>}</li>)}</ul></>
               : <><h2>{c.student}'s homework</h2>
                 <ul>{clues.map(k => <li key={sum(k.problem)}><Sum p={k.problem} good={isRight(k.problem, k.answer)}>{says(k.problem, k.answer)}</Sum></li>)}</ul></>}
+            {talking && intro === 0 && <div className="yesno"><button className="big-button second" disabled={fooled} onClick={() => { sound.wrong(); setFooled(true); }}>Yes</button><button className="big-button no" onClick={() => { sound.right(); setIntro(1); }}>No, it's wrong</button></div>}
           </section>
-          {!c.rows && <section className={`asking${talking ? (intro === 2 ? ' glow' : ' wait') : ''}`} aria-label="Ask another sum">
+          {!c.rows && !(talking && intro < 2) && !settled && <section className={`asking${talking ? ' glow' : ''}`} aria-label="Ask another sum">
             <h2>Ask {c.student} another sum</h2>
-            <div className="asks">{offer.map(p => <button key={sum(p)} disabled={talking && intro < 2} onClick={() => question(p)}><Maths>{sum(p)}</Maths></button>)}</div>
-            <p className="budget">{clues.length - 1 < c.par || c.par === 0 && clues.length === 1 ? (c.par === 0 ? 'Three stars: catch it from the first clue' : `Three stars: ask ${c.par === 1 ? 'one question' : `${c.par} questions`} or fewer`) : clues.length - 1 === c.par ? 'One more question will cost a star' : 'The question star is gone, so ask away'}</p>
+            <div className="asks">{offer.map(p => <button key={sum(p)} onClick={() => question(p)}><Maths>{sum(p)}</Maths></button>)}</div>
+            {!first && <p className="budget">{clues.length - 1 < c.par || c.par === 0 && clues.length === 1 ? (c.par === 0 ? 'Three stars: ask nothing' : `Three stars: ask ${c.par} or fewer`) : clues.length - 1 === c.par ? 'One more costs a star' : 'Ask as many as you like'}</p>}
           </section>}
         </div>
-        <section className={`suspects${talking && intro === 1 ? ' glow' : ''}`} aria-label="Suspects">
+        {!(talking && intro === 0) && <section className="suspects" aria-label="Suspects">
           <h2>{c.rows ? `Whose trick did ${student} use?` : 'Whose trick is it?'}</h2>
           <ul>{c.suspects.map(s => {
-            const k = creatureOf(c.topic, s), r = t.misrules.find(x => x.id === s)!, got = found.includes(s), out = got || cleared.includes(s), up = picked === s;
+            const k = creatureOf(c.topic, s), r = t.misrules.find(x => x.id === s)!, got = found.includes(s), out = got || cleared.includes(s), up = picked === s, hush = first && !heard.includes(s), last = clues[clues.length - 1].problem;
             return (
               <li key={s} className={out ? 'out' : up ? 'on' : ''}>
-                <button className="suspect" disabled={out || talking} aria-pressed={up} onClick={() => { sound.tap(); setPicked(up ? null : s); }}>
+                <button className={hush ? 'suspect tap' : 'suspect'} disabled={out || (talking && !hush)} aria-pressed={hush ? undefined : up} aria-expanded={first ? undefined : up} onClick={() => { if (hush) return hear(s); sound.tap(); setPicked(up ? null : s); }}>
                   <Creature kind={k} />
-                  <span className="suspect-words"><b>{k.name}</b><q>{r.says}</q><span className="trick">So <Sum p={samples[s].problem} good={false}>{says(samples[s].problem, samples[s].answer)}</Sum></span></span>
+                  <span className="suspect-words"><b>{k.name}</b>{hush ? <span className="trick">Tap to hear its trick</span> : <>{(up || (first && !settled)) && <q>{r.says}</q>}{first ? intro !== 1 && <span className="trick" key={sum(last)}><Sum p={last} good={false}>{says(last, answerFrom(c.topic, s, last))}</Sum></span> : <span className="trick"><Sum p={samples[s].problem} good={false}>{says(samples[s].problem, samples[s].answer)}</Sum></span>}</>}</span>
                   {out && <strong className={got ? 'stamp got' : 'stamp'}>{got ? 'Found' : 'Not me'}</strong>}
                 </button>
                 {up && <button className="big-button accuse" onClick={() => accuse(s)}>It was {k.name}!</button>}
               </li>
             );
           })}</ul>
-        </section>
+        </section>}
       </>}
 
       {stage === 'predict' && <div className="duo">
@@ -205,7 +215,7 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
         <div>
           <p className="whisper">“{rule.says}”</p>
           <p className="huge"><Maths>{`${sum(guess.problem)}${c.topic === 'decimals' || c.topic === 'equations' ? '' : ' ='}`}</Maths> <span className="blank">?</span></p>
-          <h2>{c.student} will write</h2>
+          <h2>What will {c.student} write?</h2>
           <div className="options">{guess.options.map(a => <button key={answerKey(a)} disabled={tried.includes(answerKey(a))} onClick={() => predict(a)}><Maths>{says(guess.problem, a)}</Maths></button>)}</div>
         </div>
       </div>}
@@ -214,13 +224,13 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
         <Creature kind={culprit} />
         <div>
           <p className="whisper">“{rule.says}”</p>
-          {pit.kind === 'sum' ? <h2>Feed it a sum its trick can't survive</h2>
+          {pit.kind === 'sum' ? <h2>Which sum makes the trick give a silly answer?</h2>
             : <><p className="huge small"><Sum p={pit.problem} good={false}>{says(pit.problem, answerFrom(c.topic, c.culprit, pit.problem))}</Sum></p><h2>What proves this can't be right?</h2></>}
           <div className={`options tall${pit.kind === 'reason' ? ' reasons' : ''}`}>{pit.options.map(o => <button key={o.text} disabled={tried.includes(o.text)} onClick={() => spring(o)}><Maths>{o.text}</Maths></button>)}</div>
         </div>
       </div>}
 
-      {stage === 'repair' && <Repair c={c} pit={pit} student={c.student} mend={mend} shown={shown} onShow={() => { setShown(true); }} onDone={ok => { sound.right(); finish(ok); }} onWrong={() => { sound.wrong(); setDot(['oops', 'Not quite. Look at how it was done above, then try again.']); }} />}
+      {stage === 'repair' && <Repair c={c} pit={pit} student={c.student} mend={mend} shown={shown} onReady={() => { setDot(['talk', `Now show ${c.student} how it's done.`]); top.current?.scrollIntoView({ block: 'start' }); }} onShow={() => { setShown(true); }} onDone={ok => { sound.right(); finish(ok); }} onWrong={() => { sound.wrong(); setDot(['oops', 'Not quite. Look at how it was done above, then try again.']); }} />}
 
       {stage === 'solved' && won && <section className="solved">
         <div className="solved-card">
@@ -236,7 +246,7 @@ export function CaseDesk({ c, place, daily, first, progress, run, onRun, onSave,
             {!c.rows && clues.length - 1 > c.par && <li className="missed"><span>{c.par ? `Only ${c.par === 1 ? 'one question' : `${c.par} questions`}` : 'No extra questions'}</span><b>Missed</b></li>}</ul>
           <Climb from={progress.points - won.points} to={progress.points} />
         </div>
-        <p className="fools"><b>Why {culprit.name} fools people:</b> {rule.tempting}</p>
+        <details className="fools"><summary>Why does {culprit.name} fool people?</summary><p>{rule.tempting}</p></details>
         <div className="row"><button className="big-button" onClick={next.go}>{next.text}</button><button className="big-button second" onClick={onLeave}>Map</button></div>
       </section>}
     </div>
@@ -256,26 +266,30 @@ export function Climb({ from, to }: { from: number; to: number }) {
   return <div className={`climb${up ? ' up' : ''}`}><strong>{up ? `You are now ${/^[AI]/.test(after.name) ? 'an' : 'a'} ${after.name}!` : after.name}</strong><span className="meter"><i style={{ width: `${at * 100}%` }} /></span><span>{after.next ? `${after.left} points to ${after.next}` : 'The highest rank there is'}</span></div>;
 }
 
-function Repair({ c, pit, student, mend, shown, onShow, onDone, onWrong }: { c: Case; pit: Trap; student: string; mend: Problem; shown: boolean; onShow: () => void; onDone: (ok: boolean) => void; onWrong: () => void }) {
+function Repair({ c, pit, student, mend, shown, onReady, onShow, onDone, onWrong }: { c: Case; pit: Trap; student: string; mend: Problem; shown: boolean; onReady: () => void; onShow: () => void; onDone: (ok: boolean) => void; onWrong: () => void }) {
   const t = getTopic(c.topic), a = payoff(c, pit.problem), right = applyRule(t, CORRECT, mend)!;
   const [misses, setMisses] = useState(0);
+  const [ready, setReady] = useState(false), box = useRef<HTMLElement>(null);
   const steps: ReactNode = <Working worked={a.right} />;
+  useEffect(() => { if (ready) box.current?.focus({ preventScroll: true }); }, [ready]);
+  // One thing at a time: see the trick break, then put it right.
   return (
     <div className="mend">
-      <section className="broken">
+      {!ready ? <section className="broken">
         <h2><Maths>{t.text(a.problem)}</Maths></h2>
         <Picture problem={a.problem} theirs={a.theirs} right={a.right.answer} yours={false} />
         <p className="claim"><Maths>{a.claim}</Maths></p>
-        <p><Maths>{a.because}</Maths></p>
+        <details className="fools"><summary>Why is that impossible?</summary><p><Maths>{a.because}</Maths></p></details>
+        <button className="big-button" onClick={() => { sound.tap(); onReady(); setReady(true); }}>Show {student} a better way</button>
       </section>
-      <section className="better">
-        <h2>A way that works</h2>
-        <p className="whisper">“{t.correct.says}”</p>
+      : <section className="better" ref={box} tabIndex={-1}>
+        <h2>A better way</h2>
         {steps}
-        <h2>Show {student} on a new one</h2>
+        <details className="fools"><summary>What is the rule?</summary><p>{t.correct.says}</p></details>
+        <h2>Now you try</h2>
         {shown ? <><p className="huge small"><Maths>{t.text(mend)}</Maths></p><Working worked={right} /><button className="big-button" onClick={() => onDone(false)}>Finish the case</button></>
           : <><AnswerBox topic={t} problem={mend} submit="Check it" onAnswer={x => (sameAnswer(x, right.answer) ? onDone(true) : (setMisses(misses + 1), onWrong()))} />{misses > 0 && <p className="try-again" key={misses}>Not quite. Check it against the example above and have another go.</p>}<button className="hint-button" onClick={onShow}>Show me instead</button></>}
-      </section>
+      </section>}
     </div>
   );
 }
