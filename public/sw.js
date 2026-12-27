@@ -1,5 +1,5 @@
 // Keeps a copy of the app, so it still opens without a connection.
-const CACHE = 'misrule-v2';
+const CACHE = 'misrule-v4';
 
 /** Saves the page and every file it names, then every font the stylesheets name. */
 async function saveAll() {

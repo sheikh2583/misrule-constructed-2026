@@ -1,12 +1,22 @@
 # Misrule
 
-**Find the rule behind a wrong maths answer.**
+**A detective game: catch the bad rule behind a wrong maths answer.**
 
 Live app: https://sheikh2583.github.io/misrule-constructed-2026/
 
 A student who writes 1/2 + 1/3 = 2/5 has not guessed. They added the tops and added the bottoms. That is a faulty rule, a *misrule*, and marking the answer wrong does not tell anyone it is there.
 
 Misrule works out which rule a student's answers follow, asks the question that best separates the remaining explanations, and then shows the student a case where their own rule cannot be true. For 1/2 + 1/2 the same rule gives 2/4, so adding a half gained nothing.
+
+26 creatures called Misrules each whisper one of these rules. In the game you read a student's wrong answers, choose what to ask next, accuse the right creature, predict its next mistake, and trap it with a sum its own rule cannot survive. The same engine also works on real answers, for one student or a whole class.
+
+![A case: a student's wrong answer, sums to ask next, and creatures with their tricks](docs/screenshots/game-case.png)
+
+![A creature caught, with its stars and points](docs/screenshots/game-caught.png)
+
+![The map of worlds, with levels, stars and a boss at the end of each trail](docs/screenshots/game-map.png)
+
+![The fight with King Misrule](docs/screenshots/game-boss.png)
 
 ![A student's own rule says 100 − 99 = 199, shown as bars where taking 99 away leaves more than the start](docs/screenshots/4-contradiction.png)
 
@@ -16,7 +26,8 @@ It has **not been tested with real students yet**. The results below come from s
 
 ## What you can do with it
 
-- **Start.** Type a wrong answer and see which faulty rules produce it.
+- **Game.** 26 levels in five worlds, five bosses and King Misrule, with a guide for the first case, boosters, combos, stars, ranks, daily quests and nine original songs. Progress stays in your browser.
+- **Look up.** Type a wrong answer and see which faulty rules produce it.
 - **Check.** Answer a few questions. If your answers fit a rule, see the evidence beside each answer, use that rule on a question where it cannot be true, then see a method that works and try three new questions.
 - **Play a part.** Pretend to hold a faulty rule and watch the app's belief change with every answer.
 - **Class.** Print a fixed worksheet, paste in a class's answers, and get groups by misrule with something to teach each group. There is a marking key for schools without a computer to hand.
@@ -35,6 +46,8 @@ Every misrule is a small program that produces the answer *and the working* a st
 5. **Contradiction.** It searches for the problem where that rule's answer is most plainly impossible. The student uses their own rule on it, and the app draws what they wrote.
 
 There is no AI model, account, server or tracking. Answers stay in the browser. After one full visit it also opens without a connection.
+
+The game (`src/game`) deals its cases from the same rule programs. The tests open 2,600 cases and check that each can be solved by reasoning alone, then play 1,800 boss rounds and check that each has one right choice and a reason for every wrong one.
 
 ## Results on simulated students
 
@@ -84,7 +97,7 @@ The rules are based on published work on systematic errors, starting with Brown 
 
 ## How it was made
 
-Built by sheikh2583 with Claude Code, an AI coding tool, which wrote most of the code and text and helped find and check sources. The app itself does not use AI.
+Created and directed by sheikh2583, who made it a game and called for its opening screen, levels, boosters, quests, changing music and final bosses. Claude Code, an AI coding tool, was used to write most of the code and text and to help find and check sources. The app itself does not use AI.
 
 ## Licence
 

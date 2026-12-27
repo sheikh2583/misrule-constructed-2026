@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type PageId = '' | 'check' | 'play' | 'class' | 'evidence';
+export type PageId = '' | 'finder' | 'check' | 'play' | 'class' | 'evidence';
 const read = () => {
   const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
   return { page: path as PageId, params: new URLSearchParams(query) };
