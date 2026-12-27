@@ -46,6 +46,8 @@ Researchers built BUGGY to read subtraction errors in the 1970s, and SMART::test
 3. **Trap it.** Pick the sum where the creature's rule looks impossible. Flipper has to claim that 100 − 99 = 199, and a picture shows why that cannot be.
 4. **Fix it.** See a way that works, then use it on a new sum.
 
+**No manual to read.** Your first catch teaches itself: judge the sum, tap each creature to hear its trick, ask one question, find the match. Extra explanations wait behind a tap.
+
 A wrong accusation is answered with a reason: "Not Stick-on. On 6 − 10 its trick gives −4, not 4." There is no timer. Stars reward asking good questions and thinking before accusing.
 
 **A reason to keep going.** The creatures live in five worlds, one for each topic, with 26 levels to clear. Later levels are sneakier: a student can hold a bad rule and still get the first answer *right*, or two or three students can each have a different creature.
